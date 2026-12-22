@@ -6,7 +6,9 @@
 A Next.js prototype for field-service operators: equipment records, service notes, deficiencies, scheduling, and billing handoffs.
 
 ## Install / use
-Clone and run with npm; see the live demo linked in the repo.
+One line installs it, creates the schema and the secret, and starts it; it asks one question — where is Postgres:
+`curl -fsSL https://raw.githubusercontent.com/simongonzalezdc/tradesflow/main/install.sh | bash`
+See the live demo linked in the repo.
 
 ## Links
 - Repository: https://github.com/simongonzalezdc/tradesflow

@@ -134,47 +134,33 @@ This is not a legal certification or a production compliance claim. Any real dep
 
 ## Getting Started
 
-### Prerequisites
+### Install
 
-- Node.js 20+
-- PostgreSQL database
-- npm
-
-### Setup
+One line installs TradesFlow, creates its database schema and its session secret, and starts it:
 
 ```bash
-npm install
-cp .env.example .env
-npm run db:generate
-npm run db:push
-npm run dev
+curl -fsSL https://raw.githubusercontent.com/simongonzalezdc/tradesflow/main/install.sh | bash
 ```
 
-Open http://localhost:3000.
+The installer asks one question:
+
+```
+Where is Postgres? [default: a local one this installer starts]
+```
+
+Press Enter to take the default: it starts a local PostgreSQL 16 in Docker and uses that. Or paste your own `postgresql://…` URL and it uses your database instead. The installer then generates `NEXTAUTH_SECRET` itself (never printed), writes `.env` (mode 0600) with `DATABASE_URL` and that secret, installs the dependencies, applies the Prisma schema, and starts the app on http://localhost:3000. Running it again changes nothing except that it starts whatever is stopped.
+
+You need Node.js 20+ and npm. Docker with Compose is needed only for the default local database.
 
 ### Environment Variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `NEXTAUTH_SECRET` | Yes | Session encryption key (`openssl rand -base64 32`) |
+| `DATABASE_URL` | Yes | PostgreSQL connection string (the installer writes it) |
+| `NEXTAUTH_SECRET` | Yes | Session encryption key (the installer generates and stores it) |
 | `NEXTAUTH_URL` | Yes | App URL (`http://localhost:3000` in dev) |
 
-## Scripts
-
-| Command | What it does |
-|---------|-------------|
-| `npm run dev` | Start dev server |
-| `npm run build` | Production build |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
-| `npm test` | Run test suite |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run test:coverage` | Run tests with coverage report |
-| `npm run db:generate` | Regenerate Prisma client |
-| `npm run db:push` | Push schema changes to DB |
-| `npm run db:migrate` | Create and run migrations |
-| `npm run db:studio` | Open Prisma Studio |
+Contributors: the manual setup, the npm scripts and the local database compose file are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Route Protection
 

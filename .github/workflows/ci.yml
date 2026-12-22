@@ -38,6 +38,9 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Test the installer
+        run: bash tests/install_test.sh
+
       - name: Run lint
         run: npm run lint --if-present
 

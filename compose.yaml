@@ -1,0 +1,31 @@
+# The local database for install.sh: the default answer to "Where is Postgres?".
+#
+# The installer runs this file with `docker compose --env-file ~/.local/share/tradesflow/db.env`,
+# which holds the generated POSTGRES_PASSWORD and the host port TRADESFLOW_DB_PORT. The app's
+# `.env` is never given to Compose. By hand:
+#   docker compose --env-file ~/.local/share/tradesflow/db.env up -d db
+#   docker compose --env-file ~/.local/share/tradesflow/db.env down -v   # removes the data too
+name: tradesflow
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: tradesflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tradesflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?install.sh writes db.env; see the comment at the top}
+      POSTGRES_DB: tradesflow
+    ports:
+      # Loopback only: the database is not reachable from other machines.
+      - "127.0.0.1:${TRADESFLOW_DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tradesflow -d tradesflow"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
