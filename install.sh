@@ -305,18 +305,18 @@ main() {
   fi
 
   export DATABASE_URL="$db_url"   # the Prisma CLI reads it from the environment, not from .env
-  local lock_sha schema_sha db_sha
+  local lock_sha schema_sha db_sha bin
   lock_sha="$(sha256_file package-lock.json)"
   schema_sha="$(sha256_file prisma/schema.prisma)"
   db_sha="$(sha256_text "$db_url")"
-  if [[ "$(stamp_get DEPS 2>/dev/null || true)" == "$lock_sha" ]]; then
+  bin="$APP_DIR/node_modules/.bin/prisma"
+  if [[ "$(stamp_get DEPS 2>/dev/null || true)" == "$lock_sha" && -x "$bin" ]]; then
     say "→ Dependencies: already installed (package-lock.json unchanged)"
   else
     say "→ Dependencies: npm ci"
     npm ci
     stamp_set DEPS "$lock_sha"
   fi
-  local bin="$APP_DIR/node_modules/.bin/prisma"
   [[ -x "$bin" ]] || die "prisma is not in node_modules after npm ci."
   if [[ "$(stamp_get CLIENT 2>/dev/null || true)" == "$lock_sha $schema_sha" ]]; then
     say "→ Prisma client: already generated"

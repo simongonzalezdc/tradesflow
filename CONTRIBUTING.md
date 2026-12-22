@@ -51,12 +51,16 @@ you are authoring.
 
 ## The local database
 
-`compose.yaml` in this repository starts one PostgreSQL 16 container for development:
+`compose.yaml` in this repository starts one PostgreSQL 16 container for development. It reads the password and
+the host port from an env file, so pass the one `install.sh` wrote:
 
 ```bash
-docker compose up -d db
-docker compose down -v   # removes the data volume too
+docker compose --env-file ~/.local/share/tradesflow/db.env up -d db
+docker compose --env-file ~/.local/share/tradesflow/db.env down -v   # removes the data volume too
 ```
+
+The env file holds `POSTGRES_PASSWORD` and `TRADESFLOW_DB_PORT` (mode 0600). To drive the container without the
+installer, write your own env file with those two keys and pass it with `--env-file`.
 
 `install.sh` uses the same file. It keeps the generated database password and the host port in
 `~/.local/share/tradesflow/db.env` (mode 0600) and writes the application values to `.env` (mode 0600).
