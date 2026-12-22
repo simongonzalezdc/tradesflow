@@ -159,18 +159,18 @@ need_docker() {
 }
 
 ensure_local_db() {   # the machine-wide credentials, then the container, then until it answers
-  local pass pg_pass_key=POSTGRES_PASSWORD db_port_key=TRADESFLOW_DB_PORT
+  local pw="" pg_pass_key=POSTGRES_PASSWORD db_port_key=TRADESFLOW_DB_PORT
   mkdir -p "$DATA_HOME"
   if [[ -f "$DB_ENV_FILE" ]]; then
-    pass="$(env_get "$pg_pass_key" "$DB_ENV_FILE")" || pass=""
+    pw="$(env_get "$pg_pass_key" "$DB_ENV_FILE")" || pw=""
     DB_PORT="$(env_get "$db_port_key" "$DB_ENV_FILE")" || DB_PORT=""
   fi
   if [[ -z "$DB_PORT" ]] || ! [[ "$DB_PORT" =~ ^[0-9]+$ ]]; then DB_PORT="$(next_free_port 5433)"; fi
-  if [[ -z "$pass" ]]; then
-    pass="$(rand_hex 24)"
+  if [[ -z "$pw" ]]; then
+    pw="$(rand_hex 24)"
     say "→ Local database: password generated (never shown)"
   fi
-  write_env_file "$DB_ENV_FILE" "$pg_pass_key=$pass" "$db_port_key=$DB_PORT"
+  write_env_file "$DB_ENV_FILE" "$pg_pass_key=$pw" "$db_port_key=$DB_PORT"
   say "→ Local database: starting postgres:16-alpine on 127.0.0.1:$DB_PORT (first time: pulling the image)"
   compose up -d db
   local i
@@ -275,7 +275,7 @@ main() {
       need_docker
       bundled=1
       ensure_local_db
-      local pw; pw="$(env_get POSTGRES_PASSWORD "$DB_ENV_FILE")"
+      local pw="" ; pw="$(env_get POSTGRES_PASSWORD "$DB_ENV_FILE")" || pw=""
       db_url="postgresql://tradesflow:$pw@127.0.0.1:$DB_PORT/tradesflow?schema=public"
     fi
     secret="$(rand_hex 32)"
