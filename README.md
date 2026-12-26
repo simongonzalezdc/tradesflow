@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="branding/tradesflow-hero.webp" alt="TradesFlow — field-service and skilled trades operating record by KyaniteLabs" width="100%">
+</p>
+
 # TradesFlow
 
 **TL;DR:** TradesFlow — trades and field-service workflow product. Best for trades operators and builders of field workflows. Keywords: trades workflow, field service flow.
